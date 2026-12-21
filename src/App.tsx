@@ -7,6 +7,7 @@ import {
   parsePeople,
   peopleError,
   sanitizeDecimal,
+  splitRounding,
   tipError,
 } from './calc'
 import { formatOf, keepOrDefault } from './currencies'
@@ -49,6 +50,10 @@ function App() {
   const tipProblem = tipError(tip)
   const peopleProblem = peopleError(people)
   const result = calculate(bill, tip, people)
+  /** 10.00 / 3 shows 3.33 each, which adds up to 9.99: say who pays the missing cent. */
+  const rounding = result
+    ? splitRounding(result.total, parsePeople(people), formatOf(currency, list.currencies).decimals)
+    : null
   const show = (value: number | undefined) => (value === undefined ? NO_VALUE : formatMoney(value, currency))
   const showConverted = (value: number | undefined) =>
     value === undefined || convertTo === '' || !rates.rates
@@ -293,6 +298,12 @@ function App() {
                   <output id="total-per-person" data-testid="total-per-person">{show(result?.totalPerPerson)}</output>
                   <span className="unit">{currency}</span>
                 </div>
+                {rounding && (
+                  <p className="split-note" data-testid="split-rounding-note">
+                    Rounded: {rounding.count} {rounding.count === 1 ? 'person pays' : 'people pay'}{' '}
+                    {formatMoney(rounding.amount, currency)} {currency}
+                  </p>
+                )}
               </div>
 
               {convertTo !== '' && (

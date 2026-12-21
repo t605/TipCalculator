@@ -303,6 +303,13 @@
   color: var(--muted);
 }
 
+/* Under Total per person when the rounded shares don't add up to the total. */
+.split-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 .retry {
   align-self: flex-start;
   min-height: 44px;

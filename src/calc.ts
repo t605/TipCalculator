@@ -56,6 +56,34 @@ export function calculate(bill: string, tipPercent: string, people: string): Tip
   return { tipAmount, total, tipPerPerson: tipAmount / n, totalPerPerson: total / n }
 }
 
+/** Some people pay a slightly different share, because the even share had to be rounded. */
+export interface SplitRounding {
+  /** How many people pay `amount` instead of the shown share. */
+  count: number
+  /** What those people pay, already rounded to the currency's decimals. */
+  amount: number
+}
+
+/**
+ * When the shown per-person share times the number of people does not give the shown total
+ * (10.00 / 3 = 3.33 each, but 3 x 3.33 = 9.99), says who pays the difference:
+ * 10.00 / 3 -> 1 person pays 3.34; 20.00 / 3 -> 6.67 each, 1 person pays 6.66.
+ * Works in whole minor units (cents) of the currency, so 0-decimal currencies such as HUF work too.
+ * Returns null when the shares add up exactly (an even split, or one person).
+ */
+export function splitRounding(total: number, people: number, decimals: number): SplitRounding | null {
+  if (!Number.isFinite(total) || !Number.isInteger(people) || people < 2) return null
+  const unit = 10 ** decimals
+  // The same rounding the screen uses (toFixed), counted in whole cents.
+  const toMinor = (value: number) => Math.round(Number(value.toFixed(decimals)) * unit)
+  const totalMinor = toMinor(total)
+  const shareMinor = toMinor(total / people)
+  const difference = totalMinor - shareMinor * people
+  if (difference === 0) return null
+  const step = difference > 0 ? 1 : -1
+  return { count: Math.abs(difference), amount: (shareMinor + step) / unit }
+}
+
 /** The system share sheet reports "cancelled by the user" as an AbortError; that is not a failure. */
 export function isShareCancel(error: unknown): boolean {
   return typeof error === 'object' && error !== null && (error as { name?: unknown }).name === 'AbortError'
