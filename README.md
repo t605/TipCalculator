@@ -11,7 +11,7 @@ Link : https://t605.github.io/TipCalculator/
 ## Features
 - **Instant results:** tip amount, total, tip per person and total per person update as you type.
 - **Free tip percentage** from 0 to 100%, because usual tips differ by country.
-- **Bill splitting** between 1 and 5 people.
+- **Bill splitting** between 1 and 5 people. When the even share has to be rounded (10.00 / 3 = 3.33 each), a short note says who pays the difference ("Rounded: 1 person pays 3.34 USD").
 - **Eight currencies** (USD by default; EUR, GBP, ILS, PLN, CZK, HUF, CHF), each written the way it usually is: `1,234.50` USD, `1.234,50` EUR, `1 234,50` PLN, `1'234.50` CHF, `1 235` HUF. The list comes from the app's own [API](#api), so a currency added there appears here too.
 - **Currency conversion:** show the total in a second currency, with the exchange rate and its date. Works offline with the last saved rates.
 - **Clear validation:** out-of-range input is marked with an error message and the results show "—" instead of a wrong number.
@@ -142,6 +142,7 @@ Prefer these over text or CSS classes; they do not change when the design change
 | `people-input` | Number of people, 1-5 |
 | `people-error` | Error under Number of people, only while it is 0 or above 5 |
 | `tip-per-person`, `total-per-person` | Per-person results |
+| `split-rounding-note` | Under Total per person, only when the rounded shares don't add up to the total, e.g. `Rounded: 1 person pays 3.34 USD` for 10.00 split between 3 (3 x 3.33 = 9.99) |
 | `converted-per-person` | Total per person in the second currency |
 | `share-button`, `clear-button` | Footer buttons |
 | `app-version` | App version under the footer buttons, e.g. `Version 1.0.0` |
@@ -152,6 +153,7 @@ Every field also has a visible label, so `getByLabel('Bill')`, `getByLabel('Tota
 ### Rules to test against
 - Defaults (also after "Clear all changes"): Bill, Tip and Number of people empty (their placeholders show `0.00`, `0` and `1`), USD, split section closed, no conversion. Every result shows `0.00`.
 - Example: bill `321.00`, tip `10`, 2 people gives tip `32.10`, total `353.10`, per person `16.05` and `176.55`.
+- Rounding: bill `10`, no tip, 3 people gives `3.33` per person and the note `Rounded: 1 person pays 3.34 USD`; bill `20`, 3 people gives `6.67` and `Rounded: 1 person pays 6.66 USD`; an even split (bill `10`, 2 people) shows no note.
 - Bill: letters and extra separators are removed while typing; empty counts as 0.
 - Tip: empty counts as 0%. `0` and `100` are valid; `100.01` and above show "Tip must be from 0 to 100%" and every result shows `—`.
 - People: empty counts as 1. `1` and `5` are valid; `0` or `6`-`99` show "Number of people must be from 1 to 5" and every result shows `—`. Only digits can be typed, at most two.

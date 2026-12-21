@@ -7,6 +7,7 @@ import {
   PEOPLE_ERROR,
   peopleError,
   sanitizeDecimal,
+  splitRounding,
   TIP_ERROR,
   tipError,
 } from './calc'
@@ -103,5 +104,53 @@ describe('isShareCancel', () => {
     expect(isShareCancel(new DOMException('cancelled', 'AbortError'))).toBe(true)
     expect(isShareCancel(new Error('boom'))).toBe(false)
     expect(isShareCancel(undefined)).toBe(false)
+  })
+})
+
+// LinkedIn feedback (2026-12-21): 10.00 split by 3 shows 3.33 each, which adds up to 9.99.
+// The app keeps the even share and adds a note saying who pays the difference.
+describe('splitRounding', () => {
+  it('10.00 / 3: 3.33 each, 1 person pays 3.34', () => {
+    expect(formatMoney(10 / 3, 'USD')).toBe('3.33')
+    expect(splitRounding(10, 3, 2)).toEqual({ count: 1, amount: 3.34 })
+  })
+  it('20.00 / 3: 6.67 each is a cent too much, so 1 person pays 6.66', () => {
+    expect(formatMoney(20 / 3, 'USD')).toBe('6.67')
+    expect(splitRounding(20, 3, 2)).toEqual({ count: 1, amount: 6.66 })
+  })
+  it('100.00 / 3: 33.33 each, 1 person pays 33.34', () => {
+    expect(splitRounding(100, 3, 2)).toEqual({ count: 1, amount: 33.34 })
+  })
+  it('10.02 / 4: 2.50 each, 2 people pay 2.51', () => {
+    expect(formatMoney(10.02 / 4, 'USD')).toBe('2.50')
+    expect(splitRounding(10.02, 4, 2)).toEqual({ count: 2, amount: 2.51 })
+  })
+  it('the shares always add up to the shown total', () => {
+    for (const total of [10, 20, 100, 10.02, 38.3295, 0.03, 1234.5]) {
+      for (let people = 2; people <= 5; people++) {
+        const totalCents = Math.round(Number(total.toFixed(2)) * 100)
+        const shareCents = Math.round(Number((total / people).toFixed(2)) * 100)
+        const r = splitRounding(total, people, 2)
+        const sum = r
+          ? shareCents * (people - r.count) + Math.round(r.amount * 100) * r.count
+          : shareCents * people
+        expect(sum, `${total} / ${people}`).toBe(totalCents)
+      }
+    }
+  })
+  it('no note when the split is even', () => {
+    expect(splitRounding(10, 2, 2)).toBeNull()
+    expect(splitRounding(110, 5, 2)).toBeNull()
+  })
+  it('no note for one person', () => {
+    expect(splitRounding(10, 1, 2)).toBeNull()
+  })
+  it('works for a currency without decimals (HUF): 1000 / 3 = 333 each, 1 person pays 334', () => {
+    expect(formatMoney(1000 / 3, 'HUF')).toBe('333')
+    expect(splitRounding(1000, 3, 0)).toEqual({ count: 1, amount: 334 })
+  })
+  it('works with the amounts from calculate: bill 10, no tip, 3 people', () => {
+    const r = calculate('10', '', '3')!
+    expect(splitRounding(r.total, 3, 2)).toEqual({ count: 1, amount: 3.34 })
   })
 })
