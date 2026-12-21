@@ -89,7 +89,11 @@ jobs:
           curl -fsS -o /dev/null "$API_URL/v1/docs"
           # Rates depend on Frankfurter, so a failure here is a warning, not a failed deploy.
           if curl -fsS "$API_URL/v1/rates?base=USD&quotes=EUR" | tee rates.json | grep -q '"quote":"EUR"'; then echo; else echo "::warning::GET /v1/rates did not answer with a rate (Frankfurter may be down)"; fi
-          curl -fsS "$API_URL/v1/version" | tee version.json
+          # Cloudflare takes a few seconds to serve a new version everywhere, so wait for it (issue #30).
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "$API_URL/v1/version" | tee version.json | grep -q "\"commit\":\"${GITHUB_SHA}\""; then break; fi
+            echo; echo "Still the previous version, waiting..."; sleep 5
+          done
           grep -q "\"commit\":\"${GITHUB_SHA}\"" version.json
           echo "### API deployed" >> "$GITHUB_STEP_SUMMARY"
           echo "$API_URL/v1/health" >> "$GITHUB_STEP_SUMMARY"
