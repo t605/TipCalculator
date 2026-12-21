@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "05901bc6-eea6-43dd-8b14-86015e40334b",
     "name": "Tip Calculator",
-    "description": "**What this collection checks:** the Frankfurter exchange-rate API that Tip Calculator 1.0.0 (https://t605.github.io/TipCalculator/) uses for its \"Convert to\" feature (folders 1 to 4), and Tip Calculator's own API on Cloudflare Workers (folder 5): currencies, tip calculation and saved bills with GET, POST, PUT, PATCH and DELETE.\n\n**How to run:** open the Collection Runner and run all folders in order (1 to 5). Folder 3 uses the rates that folder 1 saves. Inside folder 5, run 5.0 first: it logs in and saves the tokens the other subfolders use.\n\n**Every request also checks:** the answer comes back in under 3 seconds (collection-level test, limit in the variable maxResponseMs).\n\n**Collection variables (Variables tab):**\n- baseUrl: Frankfurter API v2, the same address the app calls.\n- appCurrencies: the app's currencies besides EUR (USD,GBP,ILS,PLN,CZK,HUF,CHF).\n- maxResponseMs: slowest answer we accept, in milliseconds (3000).\n- eurUsd: saved by folder 1: 1 EUR in USD. Used by folder 3.\n- eurIls: saved by folder 1: 1 EUR in ILS. Used by folder 3.\n- apiUrl: address of Tip Calculator's own API (folder 5), https://tip-calculator-api.yeruhi.workers.dev/v1. The environment can override it (Live or Local).\n- testCurrency: the currency folder 5.2 adds, changes and deletes (SEK).\n- adminToken: saved by folder 5.0 after logging in as admin; valid 1 hour.\n- demoToken: saved by folder 5.0 after logging in as the demo user; valid 1 hour.\n- billId: id of the bill saved in folder 5.5; used by the next requests there.\n- adminBillId: id of the admin's bill saved in folder 5.6; used to check the demo user cannot see it.\n\n**Built at run time, never stored:** fakeToken and wrongPassword are made by pre-request scripts in folders 5.3 and 5.0, so this public workspace holds nothing that looks like a secret.\n\n**Environment variables:** adminPassword and demoPassword (type secret). Put them only in Current value, never in Initial value, because this workspace is public.\n\n**Test plan:** cases API-01 to API-10 in the \"Tip Calculator 1.0.0 test plan\"; folder 5 follows the plan doc \"План своего API для Tip Calculator\".",
+    "description": "**What this collection checks:** the Frankfurter exchange-rate API that Tip Calculator 1.0.0 (https://t605.github.io/TipCalculator/) uses for its \"Convert to\" feature (folders 1 to 4), and Tip Calculator's own API on Cloudflare Workers (folder 5): currencies, tip calculation and saved bills with GET, POST, PUT, PATCH and DELETE.\n\n**How to run:** open the Collection Runner and run all folders in order (1 to 5). Folder 3 uses the rates that folder 1 saves. Inside folder 5, run 5.0 first: it logs in and saves the tokens the other subfolders use.\n\n**Every request also checks:** the answer comes back in under 3 seconds (collection-level test, limit in the variable maxResponseMs). Requests that go to Frankfurter, or that our API sends on to Frankfurter (adding a currency, rates, calculation with conversion), get 10 seconds instead (maxResponseMsExternal), because Frankfurter is an outside service and is sometimes slow.\n\n**Collection variables (Variables tab):**\n- baseUrl: Frankfurter API v2, the same address the app calls.\n- appCurrencies: the app's currencies besides EUR (USD,GBP,ILS,PLN,CZK,HUF,CHF).\n- maxResponseMs: slowest answer we accept from our own API, in milliseconds (3000).\n- maxResponseMsExternal: slowest answer we accept when Frankfurter is involved, in milliseconds (10000).\n- eurUsd: saved by folder 1: 1 EUR in USD. Used by folder 3.\n- eurIls: saved by folder 1: 1 EUR in ILS. Used by folder 3.\n- apiUrl: address of Tip Calculator's own API (folder 5), https://tip-calculator-api.yeruhi.workers.dev/v1. The environment can override it (Live or Local).\n- testCurrency: the currency folder 5.2 adds, changes and deletes (SEK).\n- adminToken: saved by folder 5.0 after logging in as admin; valid 1 hour.\n- demoToken: saved by folder 5.0 after logging in as the demo user; valid 1 hour.\n- billId: id of the bill saved in folder 5.5; used by the next requests there.\n- adminBillId: id of the admin's bill saved in folder 5.6; used to check the demo user cannot see it.\n\n**Built at run time, never stored:** fakeToken and wrongPassword are made by pre-request scripts in folders 5.3 and 5.0, so this public workspace holds nothing that looks like a secret.\n\n**Environment variables:** adminPassword and demoPassword (type secret). Put them only in Current value, never in Initial value, because this workspace is public.\n\n**Test plan:** cases API-01 to API-10 in the \"Tip Calculator 1.0.0 test plan\"; folder 5 follows the plan doc \"План своего API для Tip Calculator\".",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -157,8 +157,8 @@
                   "});",
                   "",
                   "",
-                  "//8 Ответ пришёл быстрее 2000 мс, лимит в константе и в названии теста.",
-                  "const limit = 2000;",
+                  "//8 Ответ пришёл быстрее 10000 мс, лимит в константе и в названии теста. Frankfurter - внешний сервис и бывает медленным (issue #27).",
+                  "const limit = 10000;",
                   "pm.test(`Answer came in faster than ${limit} ms`, () => {",
                   "    pm.expect(pm.response.responseTime).to.be.below(limit);",
                   "});"
@@ -237,8 +237,8 @@
                   "    pm.expect(body).to.not.have.property('rate');",
                   "});",
                   "",
-                  "//8 Ответ пришёл быстрее 2000 мс, лимит в константе и в названии теста.",
-                  "const limit = 2000;",
+                  "//8 Ответ пришёл быстрее 10000 мс, лимит в константе и в названии теста. Frankfurter - внешний сервис и бывает медленным (issue #27).",
+                  "const limit = 10000;",
                   "pm.test(`Answer came in faster than ${limit} ms`, () => {",
                   "    pm.expect(pm.response.responseTime).to.be.below(limit);",
                   "});"
@@ -3126,7 +3126,20 @@
       "script": {
         "exec": [
           "// Runs after every request in the collection",
-          "const maxMs = Number(pm.collectionVariables.get('maxResponseMs')) || 3000;",
+          "// Speed limit: 3000 ms for our own API. Requests that go to Frankfurter, or that our API",
+          "// sends on to Frankfurter (adding a currency, rates, calculation with conversion), get",
+          "// 10000 ms, because Frankfurter is an outside service and is sometimes slow (issue #27).",
+          "const fullUrl = pm.variables.replaceIn(pm.request.url.toString());",
+          "const path = fullUrl.split('?')[0];",
+          "const body = pm.request.body && pm.request.body.raw ? pm.request.body.raw : '';",
+          "const viaFrankfurter =",
+          "    fullUrl.includes('frankfurter') ||",
+          "    path.endsWith('/rates') ||",
+          "    (pm.request.method === 'POST' && path.endsWith('/currencies')) ||",
+          "    (path.endsWith('/calculate') && body.includes('convertTo'));",
+          "const maxMs = viaFrankfurter",
+          "    ? Number(pm.collectionVariables.get('maxResponseMsExternal')) || 10000",
+          "    : Number(pm.collectionVariables.get('maxResponseMs')) || 3000;",
           "pm.test(`Answer came in under ${maxMs} ms`, () => {",
           "    pm.expect(pm.response.responseTime).to.be.below(maxMs);",
           "});"
@@ -3147,6 +3160,10 @@
     {
       "key": "maxResponseMs",
       "value": "3000"
+    },
+    {
+      "key": "maxResponseMsExternal",
+      "value": "10000"
     },
     {
       "key": "eurUsd",
