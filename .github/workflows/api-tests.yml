@@ -1,7 +1,8 @@
 name: API tests
 
 # Runs the whole Postman collection (postman/) against the live API with Newman:
-# every night at 04:00 UTC (an hour after the API's nightly data reset), after every API deploy,
+# every night at 04:17 UTC (after the API's nightly data reset at 03:00; not on the hour, because
+# GitHub often delays scheduled runs that start on the hour, see issue #32), after every API deploy,
 # when the collection in postman/ changes, and by hand (Actions > API tests > Run workflow).
 # The HTML report is kept as the run's artifact "postman-report" and published on the site at
 # https://t605.github.io/TipCalculator/reports/postman/
@@ -11,7 +12,7 @@ name: API tests
 # into the report: the report leaves out request and response bodies and headers.
 on:
   schedule:
-    - cron: '0 4 * * *'
+    - cron: '17 4 * * *'
   workflow_run:
     workflows: ['API checks and deploy']
     types: [completed]

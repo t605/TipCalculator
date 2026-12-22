@@ -93,7 +93,7 @@ This project is also a portfolio of web and API testing: the app, its API and ev
 | What | Tool | How it runs | Result |
 |---|---|---|---|
 | UI tests of the site | Playwright | Every night at 04:30 UTC, after every site deploy, when the tests change, by hand | [Latest report](https://t605.github.io/TipCalculator/reports/playwright/) |
-| API tests | Postman collection run by Newman | Every night at 04:00 UTC, after every API deploy, when the collection changes, by hand | [Latest report](https://t605.github.io/TipCalculator/reports/postman/) |
+| API tests | Postman collection run by Newman | Every night at 04:17 UTC, after every API deploy, when the collection changes, by hand | [Latest report](https://t605.github.io/TipCalculator/reports/postman/) |
 | API unit tests | Vitest | On every push that changes the API, before the deploy | Workflow "API checks and deploy" |
 | Site unit tests | Vitest | On every push to `main`, before the deploy | Workflow "Deploy to GitHub Pages" |
 | Load test of the API | k6 | By hand only (10 users for 1 minute, read-only) | Artifact `k6-report` of each run |
