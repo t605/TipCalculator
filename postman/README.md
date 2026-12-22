@@ -1,6 +1,6 @@
 # Postman collection
 
-`tip-calculator.postman_collection.json` is an export of the Postman collection "Tip Calculator" (public workspace "My Training Workspace"). The workflow [api-tests.yml](../.github/workflows/api-tests.yml) runs it with Newman every night at 04:00 UTC, after every API deploy and by hand, and publishes the report at https://t605.github.io/TipCalculator/reports/postman/
+`tip-calculator.postman_collection.json` is an export of the Postman collection "Tip Calculator" (public workspace "My Training Workspace"). The workflow [api-tests.yml](../.github/workflows/api-tests.yml) runs it with Newman every night at 04:17 UTC, after every API deploy and by hand, and publishes the report at https://t605.github.io/TipCalculator/reports/postman/
 
 `live.postman_environment.json` holds the addresses only. The passwords come from the repository secrets `ADMIN_PASSWORD` and `DEMO_PASSWORD` at run time and are never written here or into the report.
 
