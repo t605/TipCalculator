@@ -17,8 +17,8 @@ import { databaseAnswers } from './lib/currencies'
 
 export const API_VERSION: string = pkg.version
 
-/** Sites that may call the API from a browser: the live site and the local dev server. */
-export const ALLOWED_ORIGINS = ['https://t605.github.io', 'http://localhost:5173']
+/** Sites that may call the API from a browser: the live site, the local dev server and the Android app (https://localhost). */
+export const ALLOWED_ORIGINS = ['https://t605.github.io', 'http://localhost:5173', 'https://localhost']
 
 export function createApp() {
   const app = new Hono<AppEnv>()

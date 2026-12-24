@@ -1,0 +1,71 @@
+name: Android APK
+
+# Builds the Android app. On a pull request or by hand: a test APK (artifact). When a release is
+# published: the signed TipCalculator.apk is attached to that release. See docs/ANDROID.md.
+on:
+  pull_request:
+    paths: ['android/**', 'capacitor.config.json', 'src/**', 'public/**', 'index.html', 'vite.config.ts', 'package.json', 'package-lock.json', '.github/workflows/android.yml']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:android
+      - name: Build the test APK
+        if: github.event_name != 'release'
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../TipCalculator-test.apk
+      - name: Build the signed APK
+        if: github.event_name == 'release'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "::error::The signing key secrets are not set. Follow docs/ANDROID.md, then choose Re-run all jobs."
+            exit 1
+          fi
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.p12"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_FILE"
+          (cd android && ./gradlew --no-daemon assembleRelease)
+          rm "$ANDROID_KEYSTORE_FILE"
+          cp android/app/build/outputs/apk/release/app-release.apk TipCalculator.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TipCalculator-apk
+          path: TipCalculator*.apk
+          if-no-files-found: error
+
+  attach:
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: TipCalculator-apk
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" TipCalculator.apk --clobber --repo "$GITHUB_REPOSITORY"

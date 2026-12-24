@@ -14,6 +14,11 @@ tsconfig.tsbuildinfo
 /blob-report/
 /playwright/.cache/
 
+# Android signing keys never go to git
+*.p12
+*.jks
+*.keystore
+
 # k6 reports
 k6-report*.html
 /k6-report/

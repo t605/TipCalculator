@@ -5,7 +5,7 @@ import viteConfig from './vite.config'
 // so it is left out here: the site's CI does not install the API's dependencies. The Playwright
 // UI tests in e2e/ run with `npx playwright test`, not with Vitest.
 export default mergeConfig(
-  viteConfig,
+  viteConfig({ mode: 'test', command: 'serve' }),
   defineConfig({
     test: {
       exclude: [...configDefaults.exclude, 'api/**', 'e2e/**'],

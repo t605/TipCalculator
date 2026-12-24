@@ -5,13 +5,15 @@ import pkg from './package.json'
 
 // base './' keeps asset paths relative, so the build works on GitHub Pages
 // under /<repo-name>/ as well as at a domain root.
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: './',
   // App version from package.json, shown under the footer buttons.
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
     VitePWA({
+      // The Android app carries its files inside the APK, so it needs no service worker.
+      disable: mode === 'android',
       registerType: 'autoUpdate',
       // The test reports under /reports/ are separate pages: the app must not answer for them offline.
       workbox: { navigateFallbackDenylist: [/\/reports\//] },
@@ -33,4 +35,4 @@ export default defineConfig({
       },
     }),
   ],
-})
+}))

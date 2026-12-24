@@ -14,6 +14,7 @@ import { formatOf, keepOrDefault } from './currencies'
 import { DEFAULT_CURRENCY, formatAmount } from './money'
 import { convert, formatRate, rateBetween } from './rates'
 import { useCurrencyList } from './useCurrencyList'
+import { isNativeApp, shareInApp } from './share'
 import { useRates } from './useRates'
 import logo from './assets/logo.png'
 import './App.css'
@@ -95,6 +96,10 @@ function App() {
           `${showConverted(result.totalPerPerson)} each (rates of ${rates.rates.date}).`
         : '')
     try {
+      if (isNativeApp()) {
+        await shareInApp('Tip calculator', text)
+        return
+      }
       if (navigator.share) {
         await navigator.share({ title: 'Tip calculator', text })
         return
