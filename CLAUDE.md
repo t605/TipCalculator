@@ -43,6 +43,11 @@ A terminal opened before Node was installed will not find `npm`; open a new one.
 ## Testing
 The owner writes the UI tests himself, test by test, to learn Playwright. `e2e/` + `playwright.config.ts` are the base he asked for on 2026-12-19 (one example spec, desktop Chrome + Pixel 7, baseURL from BASE_URL, live site by default); don't add tests there unless he asks, and don't change his assertions: if one fails in CI, tell him which and why. Vitest leaves out `e2e/**`. `npm test` (Vitest), `npx tsc -b`, `npx vite build`. The UI was checked by hand in a browser at 375px and desktop width in light and dark mode; not tested on a real phone.
 
+## Android app
+- Capacitor 8 (`capacitor.config.json`, `android/`), owner's request 2026-12-24: APK only, no iOS (not free), no Google Play. App id `io.github.t605.tipcalculator` never changes. Version comes from `package.json`.
+- `npm run build:android` builds without the service worker. `.github/workflows/android.yml` builds a test APK on PRs and attaches the signed APK to a published release. Signing key only in repo secrets, never in git (docs/ANDROID.md).
+- Icons are the existing panda icons, resized.
+
 ## Publishing
 - Installable PWA via `vite-plugin-pwa` (manifest + service worker generated at build). `base: './'` in `vite.config.ts` so it works under a GitHub Pages sub-path.
 - Logo: the owner's panda logo (`src/assets/logo.png`, 93x66, copied unchanged from Expense Tracker) in the header. Icons in `public/` are that logo, unchanged, centred on its own dark background and resized; never redraw or replace it. The owner chose to show his logo in this public repo (2026-12-14); this replaces the earlier neutral "%" icon. Because the source is small, the 512 px icons look soft; a larger source file would fix that.

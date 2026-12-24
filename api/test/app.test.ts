@@ -64,6 +64,11 @@ describe('wrong method on a known path', () => {
 })
 
 describe('CORS', () => {
+  it('lets the Android app call the API', async () => {
+    const res = await call('/v1/health', { headers: { Origin: 'https://localhost' } })
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://localhost')
+  })
+
   it('allows the live site', async () => {
     const res = await call('/v1/health', { headers: { Origin: 'https://t605.github.io' } })
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://t605.github.io')

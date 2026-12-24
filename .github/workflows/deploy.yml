@@ -5,7 +5,7 @@ on:
     branches: [main]
     # Changes only to the API, the Postman collection, the load test or the UI tests don't change
     # the site, so they don't rebuild it.
-    paths-ignore: ['api/**', '.github/workflows/api.yml', 'postman/**', '.github/workflows/api-tests.yml', 'load/**', '.github/workflows/load-test.yml', 'e2e/**', 'playwright.config.ts', '.github/workflows/ui-tests.yml']
+    paths-ignore: ['api/**', '.github/workflows/api.yml', 'postman/**', '.github/workflows/api-tests.yml', 'load/**', '.github/workflows/load-test.yml', 'e2e/**', 'playwright.config.ts', '.github/workflows/ui-tests.yml', 'android/**', 'capacitor.config.json', '.github/workflows/android.yml']
   workflow_dispatch:
     inputs:
       report_run_id:

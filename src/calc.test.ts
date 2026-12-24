@@ -100,7 +100,8 @@ describe('parsePeople', () => {
 })
 
 describe('isShareCancel', () => {
-  it('is true only for an AbortError', () => {
+  it('is true for a closed share sheet, in the browser and in the Android app', () => {
+    expect(isShareCancel(new Error('Share canceled'))).toBe(true)
     expect(isShareCancel(new DOMException('cancelled', 'AbortError'))).toBe(true)
     expect(isShareCancel(new Error('boom'))).toBe(false)
     expect(isShareCancel(undefined)).toBe(false)

@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.t605.tipcalculator",
+  "appName": "Tip Calculator",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#0b1020"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

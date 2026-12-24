@@ -6,7 +6,9 @@ A mobile-first web app that works out the tip, the total and each person's share
 It is also a public practice target for web test automation: every control has a stable test id, and the rules below say exactly what the app should do.
 
 Link : https://t605.github.io/TipCalculator/
-**Current version:** 1.1.0 (see [CHANGELOG.md](CHANGELOG.md))
+**Android app:** [download TipCalculator.apk](https://github.com/t605/TipCalculator/releases/latest/download/TipCalculator.apk) · [how to install](docs/ANDROID.md)
+
+**Current version:** 1.2.0 (see [CHANGELOG.md](CHANGELOG.md))
 
 ## Features
 - **Instant results:** tip amount, total, tip per person and total per person update as you type.
@@ -27,6 +29,7 @@ Link : https://t605.github.io/TipCalculator/
 5. Tap **Share result** to send the summary, or **Clear all changes** to start again (empty bill, tip and number of people, USD).
 
 ### Install on your phone
+- Android app: download the APK, see [docs/ANDROID.md](docs/ANDROID.md).
 - Android (Chrome, Edge, Samsung Internet): open the live demo, then menu > **Install app** or **Add to Home screen**.
 - iPhone (Safari): open the live demo, then **Share** > **Add to Home Screen**.
 

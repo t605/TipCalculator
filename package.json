@@ -1,21 +1,26 @@
 {
   "name": "tip-calculator",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:android": "tsc -b && vite build --mode android && cap sync android",
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "playwright test",
     "e2e:report": "playwright show-report"
   },
   "dependencies": {
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/share": "^8.0.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/cli": "^8.7.2",
     "@playwright/test": "^1.66.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
