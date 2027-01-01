@@ -95,6 +95,7 @@ jobs:
             adb exec-out screencap -p > screen/start.png
             adb shell uiautomator dump /sdcard/ui.xml
             adb pull /sdcard/ui.xml screen/ui.xml
+            grep -oE '(package|resource-id|text)="[^"]+"' screen/ui.xml | tr '\n' ' '; echo
             for id in app-title logo bill-input currency-select tip-input tip-amount total; do grep -o "resource-id=\"$id\"[^>]*bounds=\"[^\"]*\"" screen/ui.xml | grep -o "resource-id=\"[^\"]*\"\|bounds=\"[^\"]*\"" | tr '\n' ' '; echo; grep -q "resource-id=\"$id\"" screen/ui.xml || exit 1; done
       - uses: actions/upload-artifact@v4
         if: always()
