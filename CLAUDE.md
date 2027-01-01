@@ -51,6 +51,9 @@ The owner writes the UI tests himself, test by test, to learn Playwright. `e2e/`
 - `.github/workflows/android.yml` tests and builds on PRs and attaches the signed APK to a published release. Signing key only in repo secrets, never in git (docs/ANDROID.md).
 - Launcher icon: a hand with three coins on violet (owner's choice 2027-01-01). The panda logo stays inside the app and on the website.
 
+## Mobile tests
+- `mobile-tests/`: Appium + pytest (owner is new to mobile testing; keep them short and readable). Locators are the resource-ids. `.github/workflows/mobile-tests.yml` runs them on an emulator.
+
 ## Publishing
 - Installable PWA via `vite-plugin-pwa` (manifest + service worker generated at build). `base: './'` in `vite.config.ts` so it works under a GitHub Pages sub-path.
 - Logo: the owner's panda logo (`src/assets/logo.png`, 93x66, copied unchanged from Expense Tracker) in the header. Icons in `public/` are that logo, unchanged, centred on its own dark background and resized; never redraw or replace it. The owner chose to show his logo in this public repo (2026-12-14); this replaces the earlier neutral "%" icon. Because the source is small, the 512 px icons look soft; a larger source file would fix that.

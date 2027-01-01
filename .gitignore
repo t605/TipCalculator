@@ -22,3 +22,9 @@ tsconfig.tsbuildinfo
 # k6 reports
 k6-report*.html
 /k6-report/
+
+# Mobile test reports and Python environment
+/mobile-tests/reports/
+/mobile-tests/.venv/
+__pycache__/
+.pytest_cache/

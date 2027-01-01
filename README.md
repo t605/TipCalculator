@@ -98,6 +98,7 @@ This project is also a portfolio of web and API testing: the app, its API and ev
 | UI tests of the site | Playwright | Every night at 04:30 UTC, after every site deploy, when the tests change, by hand | [Latest report](https://t605.github.io/TipCalculator/reports/playwright/) |
 | API tests | Postman collection run by Newman | Every night at 04:17 UTC, after every API deploy, when the collection changes, by hand | [Latest report](https://t605.github.io/TipCalculator/reports/postman/) |
 | API unit tests | Vitest | On every push that changes the API, before the deploy | Workflow "API checks and deploy" |
+| Mobile tests of the Android app | Appium + Python | On an emulator when the app or the tests change, by hand; on a real phone from a computer | Artifact `mobile-test-report`, see [mobile-tests/](mobile-tests/) |
 | Site unit tests | Vitest | On every push to `main`, before the deploy | Workflow "Deploy to GitHub Pages" |
 | Load test of the API | k6 | By hand only (10 users for 1 minute, read-only) | Artifact `k6-report` of each run |
 | Test cases and runs | Jira + AIO Tests | By hand, test cycles with reports attached | Jira space "Tip Calculator QA" (TC), on request |
