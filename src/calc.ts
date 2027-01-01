@@ -86,8 +86,5 @@ export function splitRounding(total: number, people: number, decimals: number): 
 
 /** The system share sheet reports "cancelled by the user" as an AbortError; that is not a failure. */
 export function isShareCancel(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null) return false
-  const { name, message } = error as { name?: unknown; message?: unknown }
-  // The browser says AbortError; the Android app's share plugin says "Share canceled".
-  return name === 'AbortError' || message === 'Share canceled'
+  return typeof error === 'object' && error !== null && (error as { name?: unknown }).name === 'AbortError'
 }

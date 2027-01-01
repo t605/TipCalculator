@@ -1,23 +1,28 @@
 # Android app (APK)
 
-The Android app is this site packed into a native shell with [Capacitor](https://capacitorjs.com). The files are inside the APK, so it opens without internet; exchange rates and the currency list still come from the network. There is no iOS app: publishing for iPhone is not free.
+A native Android app written in Kotlin with Jetpack Compose, in `android/`. It does the same as the website and looks like it, but no web page or browser engine is involved. Exchange rates and the currency list come from the network; everything else works offline. There is no iOS app: publishing for iPhone is not free.
 
 ## Install
 
-1. On the Android phone, download [TipCalculator.apk](https://github.com/t605/TipCalculator/releases/latest/download/TipCalculator.apk).
-2. Open the downloaded file. Android asks to allow installs from this browser or file manager: allow it for this one app.
-3. On Samsung phones, **Auto Blocker** can stop the install: Settings > Security and privacy > Auto Blocker. Turn it off, install, and turn it on again.
+1. On the Android phone, download the APK:
+   - from a published release: `TipCalculator.apk` on the [Releases page](https://github.com/t605/TipCalculator/releases);
+   - or a test build: **Actions > Android APK >** the newest green run **> Artifacts > TipCalculator-apk** (a zip; sign in to GitHub, download it and unzip it).
+2. Uninstall an earlier Tip Calculator APK if there is one: a test build is signed with a new key every time.
+3. Open `TipCalculator.apk`. Android asks to allow installs from this browser or file manager: allow it for this one app.
+4. On Samsung phones, **Auto Blocker** can stop the install: Settings > Security and privacy > Auto Blocker. Turn it off, install, and turn it on again.
 
 Android 7 (API 24) or newer. The app is not on Google Play.
 
-## How it is built
+## How it is built and tested
 
 The workflow **Android APK** (`.github/workflows/android.yml`):
 
-- on a pull request, or by hand (**Actions > Android APK > Run workflow**): a test APK in the run's artifact `TipCalculator-apk`;
+- on a pull request, or by hand (**Actions > Android APK > Run workflow**): unit tests, the APK, and on-screen tests on an Android emulator;
 - when a release is published: the signed `TipCalculator.apk` is attached to the release.
 
-The test APK is signed with a throwaway key, so uninstall it before installing a released one.
+## Names for UI tests
+
+Every control and result has the same name as the website's `data-testid` (see the README). On Android it is the element's `resource-id`, for example `bill-input`, `total`, `share-button`. Items of the two drop-down lists are `currency-select-option-EUR`, `convert-select-option-ILS` and `convert-select-option-none`.
 
 ## The signing key (once)
 
@@ -41,4 +46,4 @@ Every release must be signed with the same key, or Android will not update an in
 
 ## Build on your own computer
 
-Needs Node 22 or newer, JDK 21 and the Android SDK: `npm install`, `npm run build:android`, then `./gradlew assembleDebug` in `android/`.
+Needs JDK 17 or newer and the Android SDK (Android Studio installs both): `./gradlew assembleDebug` in `android/`.
