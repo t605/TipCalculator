@@ -49,7 +49,7 @@ The owner writes the UI tests himself, test by test, to learn Playwright. `e2e/`
 - Design: Dark SaaS Glass, the colours in `Theme.kt` are those of `src/index.css`. Never the default Material look.
 - Test tags equal the website's `data-testid` and are exposed as resource-id for Appium: keep them stable, as on the web.
 - `.github/workflows/android.yml` tests and builds on PRs and attaches the signed APK to a published release. Signing key only in repo secrets, never in git (docs/ANDROID.md).
-- Icons are the existing panda icons, resized.
+- Launcher icon: a hand with three coins on violet (owner's choice 2027-01-01). The panda logo stays inside the app and on the website.
 
 ## Publishing
 - Installable PWA via `vite-plugin-pwa` (manifest + service worker generated at build). `base: './'` in `vite.config.ts` so it works under a GitHub Pages sub-path.

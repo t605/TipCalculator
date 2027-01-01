@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#0B0B0B</color>
+    <!-- The violet behind the launcher icon on the start screen. -->
+    <color name="splash_icon_background">#6D3CC9</color>
     <color name="app_background">#0B1020</color>
 </resources>

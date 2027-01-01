@@ -6,9 +6,10 @@
         <item name="android:windowBackground">@color/app_background</item>
     </style>
 
-    <!-- Start screen: the panda icon on its own dark background. -->
-    <style name="AppTheme.Launch" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+    <!-- Start screen: the launcher icon on its violet circle. -->
+    <style name="AppTheme.Launch" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/app_background</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/splash_icon_background</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/AppTheme</item>
     </style>
