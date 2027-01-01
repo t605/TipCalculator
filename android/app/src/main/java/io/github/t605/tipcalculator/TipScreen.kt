@@ -2,6 +2,7 @@
 
 package io.github.t605.tipcalculator
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -82,7 +85,13 @@ fun TipScreen(vm: TipViewModel, version: String, onShare: () -> Unit) {
             .fillMaxSize()
             .semantics { testTagsAsResourceId = true }
             .background(Glass.Canvas)
-            .background(Brush.radialGradient(listOf(Glass.Accent.copy(alpha = 0.14f), Color.Transparent), radius = 1400f))
+            // Soft blue and violet glows in the top corners, as on the website.
+            .drawBehind {
+                fun glow(color: Color, centre: Offset, radius: Float) =
+                    drawRect(Brush.radialGradient(listOf(color, Color.Transparent), center = centre, radius = radius))
+                glow(Glass.Accent.copy(alpha = 0.12f), Offset(size.width * 0.1f, -size.height * 0.1f), 600.dp.toPx())
+                glow(Glass.Violet.copy(alpha = 0.10f), Offset(size.width, 0f), 500.dp.toPx())
+            }
             .safeDrawingPadding()
             .imePadding(),
         contentAlignment = Alignment.TopCenter,
@@ -197,6 +206,7 @@ fun TipScreen(vm: TipViewModel, version: String, onShare: () -> Unit) {
                     "share-button",
                     Brush.horizontalGradient(listOf(Glass.AccentStrong, Glass.VioletStrong)),
                     onShare,
+                    icon = { ShareIcon() },
                 )
                 ActionButton("Clear all changes", "clear-button", SolidColor(Glass.Elevated), vm::clear)
             }
@@ -226,7 +236,7 @@ private fun Header() {
             Image(
                 painterResource(R.drawable.logo),
                 contentDescription = "Panda logo",
-                modifier = Modifier.testTag("logo").height(32.dp),
+                modifier = Modifier.testTag("logo").size(45.dp, 32.dp),
                 contentScale = ContentScale.Fit,
             )
         }
@@ -425,7 +435,13 @@ private fun RatesNote(vm: TipViewModel, rates: Rates?) {
 }
 
 @Composable
-private fun RowScope.ActionButton(text: String, tag: String, fill: Brush, onClick: () -> Unit) {
+private fun RowScope.ActionButton(
+    text: String,
+    tag: String,
+    fill: Brush,
+    onClick: () -> Unit,
+    icon: (@Composable () -> Unit)? = null,
+) {
     val shape = RoundedCornerShape(12.dp)
     Box(
         Modifier
@@ -439,6 +455,21 @@ private fun RowScope.ActionButton(text: String, tag: String, fill: Brush, onClic
             .padding(horizontal = 12.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = Glass.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            icon?.invoke()
+            Text(text, color = Glass.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+/** Three dots joined by two lines, the same shape as the icon on the website's Share button. */
+@Composable
+private fun ShareIcon() {
+    Canvas(Modifier.size(16.dp)) {
+        val unit = size.width / 24f
+        fun at(x: Float, y: Float) = Offset(x * unit, y * unit)
+        for (dot in listOf(at(18f, 5f), at(6f, 12f), at(18f, 19f))) drawCircle(Glass.Text, 3 * unit, dot)
+        drawLine(Glass.Text, at(8.6f, 10.5f), at(15.6f, 6.5f), strokeWidth = 2 * unit)
+        drawLine(Glass.Text, at(8.6f, 13.5f), at(15.6f, 17.5f), strokeWidth = 2 * unit)
     }
 }

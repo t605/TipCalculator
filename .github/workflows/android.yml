@@ -90,7 +90,7 @@ jobs:
             adb uninstall io.github.t605.tipcalculator || true
             adb install TipCalculator.apk
             adb shell am start -W -n io.github.t605.tipcalculator/.MainActivity
-            sleep 15
+            for i in $(seq 1 20); do sleep 5; adb shell uiautomator dump /sdcard/ui.xml && adb shell grep -q app-title /sdcard/ui.xml && break; done
             adb shell pidof io.github.t605.tipcalculator
             adb exec-out screencap -p > screen/start.png
             adb shell uiautomator dump /sdcard/ui.xml
