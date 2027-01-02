@@ -5,17 +5,15 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [1.2.0] - 2027-01-01
+## [1.2.0] - 2027-01-02
 
 ### Added
-- Android app: a native app in Kotlin (Jetpack Compose) with the same rules and the same Dark SaaS Glass look as the website. No web page inside. Its launcher icon is a hand with three coins on violet.
-- Mobile tests for the Android app in Python with Appium: see [mobile-tests/](mobile-tests/). A published release carries `TipCalculator.apk`. See [docs/ANDROID.md](docs/ANDROID.md).
-
-### Added
+- Android app: a native app in Kotlin (Jetpack Compose) with the same rules and the same Dark SaaS Glass look as the website. No web page inside. Its launcher icon is a hand with three coins on violet. This release carries it as `TipCalculator.apk`; see [docs/ANDROID.md](docs/ANDROID.md).
+- Mobile tests for the Android app in Python with Appium: see [mobile-tests/](mobile-tests/).
 - Rounding note in the split: 10.00 split between 3 shows 3.33 each, which adds up to 9.99, so a note under Total per person now says `Rounded: 1 person pays 3.34 USD` (`data-testid="split-rounding-note"`). It also covers a share rounded up (20.00 / 3 = 6.67 each, 1 person pays 6.66), more than one person (10.02 / 4: 2 people pay 2.51) and currencies without decimals (HUF). No note when the split is even. Found thanks to feedback on LinkedIn.
 
 ### Changed
-- README: a Testing section with every kind of test in the project (Playwright UI tests, Postman and Newman, unit tests, k6, Jira and AIO Tests), where each runs and where its report is, and a badge for each workflow. The site itself has not changed.
+- README: both apps (website and Android) with a screenshot, and a Testing section with every kind of test in the project (Playwright, Postman and Newman, unit tests, k6, Appium, Jira and AIO Tests), where each runs and where its report is, with workflow badges.
 
 ## [1.1.0] - 2026-12-19
 
