@@ -1,14 +1,20 @@
 # Tip Calculator
 
-[![UI tests](https://github.com/t605/TipCalculator/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/ui-tests.yml) [![API tests](https://github.com/t605/TipCalculator/actions/workflows/api-tests.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/api-tests.yml) [![API checks and deploy](https://github.com/t605/TipCalculator/actions/workflows/api.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/api.yml) [![Load test](https://github.com/t605/TipCalculator/actions/workflows/load-test.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/load-test.yml) [![Deploy](https://github.com/t605/TipCalculator/actions/workflows/deploy.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/deploy.yml)
+[![UI tests](https://github.com/t605/TipCalculator/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/ui-tests.yml) [![API tests](https://github.com/t605/TipCalculator/actions/workflows/api-tests.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/api-tests.yml) [![API checks and deploy](https://github.com/t605/TipCalculator/actions/workflows/api.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/api.yml) [![Mobile tests](https://github.com/t605/TipCalculator/actions/workflows/mobile-tests.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/mobile-tests.yml) [![Load test](https://github.com/t605/TipCalculator/actions/workflows/load-test.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/load-test.yml) [![Deploy](https://github.com/t605/TipCalculator/actions/workflows/deploy.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/deploy.yml) [![Android APK release build](https://github.com/t605/TipCalculator/actions/workflows/android.yml/badge.svg?event=release)](https://github.com/t605/TipCalculator/actions/workflows/android.yml)
 
-A mobile-first web app that works out the tip, the total and each person's share of a restaurant bill, and can show the total in a second currency.
-It is also a public practice target for web test automation: every control has a stable test id, and the rules below say exactly what the app should do.
+Works out the tip, the total and each person's share of a restaurant bill, and can show the total in a second currency. It comes as a mobile-first website and a native Android app with the same rules and design, backed by its own REST API.
 
-Link : https://t605.github.io/TipCalculator/
-**Android app:** native Kotlin app, [how to get and install the APK](docs/ANDROID.md)
+It is also a testing portfolio: the website, the API and the Android app are tested here with Playwright, Postman, Appium and k6 (see [Testing](#testing)). The site is open as a practice target too: every control has a stable test id, and [the rules](#rules-to-test-against) say exactly what it should do.
+
+| App | Get it |
+|---|---|
+| **Website** | https://t605.github.io/TipCalculator/ |
+| **Android app** (Kotlin, Android 7 or newer) | [Download the APK](https://github.com/t605/TipCalculator/releases/latest/download/TipCalculator.apk), then see [how to install it](docs/ANDROID.md) |
 
 **Current version:** 1.2.0 (see [CHANGELOG.md](CHANGELOG.md))
+
+## Screenshot
+<img src="docs/screenshots/web.png" alt="The web app on a phone-width screen with a 321.00 bill split between 2" width="360">
 
 ## Features
 - **Instant results:** tip amount, total, tip per person and total per person update as you type.
@@ -17,8 +23,8 @@ Link : https://t605.github.io/TipCalculator/
 - **Eight currencies** (USD by default; EUR, GBP, ILS, PLN, CZK, HUF, CHF), each written the way it usually is: `1,234.50` USD, `1.234,50` EUR, `1 234,50` PLN, `1'234.50` CHF, `1 235` HUF. The list comes from the app's own [API](#api), so a currency added there appears here too.
 - **Currency conversion:** show the total in a second currency, with the exchange rate and its date. Works offline with the last saved rates.
 - **Clear validation:** out-of-range input is marked with an error message and the results show "—" instead of a wrong number.
-- **Share result** through the phone's share sheet, or copied to the clipboard on desktop.
-- **Installable app (PWA)** with a Dark SaaS Glass design, made for phone screens 360-430 px wide.
+- **Share result** through the phone's share sheet, or copied to the clipboard in desktop browsers.
+- **Two ways to install:** the website as a PWA, or the native Android app (no web page inside). Both have the same Dark SaaS Glass design, made for phone screens.
 - **Private by design:** no account, no tracking; nothing is stored except the day's exchange rates.
 
 ## How to use
@@ -29,24 +35,26 @@ Link : https://t605.github.io/TipCalculator/
 5. Tap **Share result** to send the summary, or **Clear all changes** to start again (empty bill, tip and number of people, USD).
 
 ### Install on your phone
-- Android app (native, not a web page): see [docs/ANDROID.md](docs/ANDROID.md).
-- Android (Chrome, Edge, Samsung Internet): open the live demo, then menu > **Install app** or **Add to Home screen**.
-- iPhone (Safari): open the live demo, then **Share** > **Add to Home Screen**.
+- Android app: download the APK and follow [docs/ANDROID.md](docs/ANDROID.md). It is not on Google Play.
+- Website on Android (Chrome, Edge, Samsung Internet): open the site, then menu > **Install app** or **Add to Home screen**.
+- Website on iPhone (Safari): open the site, then **Share** > **Add to Home Screen**.
 
 ## Currencies and exchange rates
-When the page opens it asks the app's own [API](#api) for its currency list (`GET /v1/currencies?enabled=true`). Until the answer comes, and whenever the API does not answer, it uses its own eight currencies, so it always works.
+Both apps follow the same steps. On opening, the app asks its own [API](#api) for its currency list (`GET /v1/currencies?enabled=true`). Until the answer comes, and whenever the API does not answer, it uses its own eight currencies, so it always works.
 
-Rates come from [Frankfurter](https://frankfurter.dev), a free API with European Central Bank reference rates (no key needed). The app asks for them only when conversion is switched on, at most once a day: first from its own API (`GET /v1/rates`, which takes them from Frankfurter and keeps them for an hour), and straight from Frankfurter if the API does not answer. The rate line says which one answered. The answer is kept in the browser's localStorage. Offline, it uses the last saved rates and says so; with nothing saved, it shows an error and a **Try again** button. ECB rates are published once per working day, so they are reference rates, not the rate a bank or card will charge.
+Rates come from [Frankfurter](https://frankfurter.dev), a free API with European Central Bank reference rates (no key needed). The app asks for them only when conversion is switched on, at most once a day: first from its own API (`GET /v1/rates`, which takes them from Frankfurter and keeps them for an hour), and straight from Frankfurter if the API does not answer. The rate line says which one answered. The answer is kept on the device (in the browser's localStorage on the website). Offline, it uses the last saved rates and says so; with nothing saved, it shows an error and a **Try again** button. ECB rates are published once per working day, so they are reference rates, not the rate a bank or card will charge.
 
 ## Tech stack
-- [React 19](https://react.dev) + [TypeScript](https://www.typescriptlang.org) on [Vite](https://vite.dev)
-- [vite-plugin-pwa](https://vite-pwa-org.netlify.app) for the installable app and offline support
-- [Vitest](https://vitest.dev) for unit tests
-- Plain CSS with variables; no UI or state library
-- GitHub Actions + GitHub Pages for deployment
+| Part | Built with |
+|---|---|
+| Website | [React 19](https://react.dev), [TypeScript](https://www.typescriptlang.org), [Vite](https://vite.dev), [vite-plugin-pwa](https://vite-pwa-org.netlify.app); plain CSS, no UI or state library |
+| Android app | Kotlin, Jetpack Compose |
+| API | TypeScript, Hono, Cloudflare Workers, Cloudflare D1 (database), OpenAPI |
+| Tests | [Vitest](https://vitest.dev), Playwright, Postman + Newman, k6, JUnit, Compose UI tests, Appium + Python (pytest) |
+| CI and hosting | GitHub Actions, GitHub Pages, Cloudflare |
 
 ## Getting started
-Requirements: [Node.js](https://nodejs.org) 20 or newer (open a new terminal after installing it).
+For the website you need [Node.js](https://nodejs.org) 22 (22.12 or later) or 24; GitHub Actions uses 22. Open a new terminal after installing it.
 
 ```
 git clone https://github.com/t605/TipCalculator.git
@@ -60,54 +68,63 @@ Then open http://localhost:5173.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start the development server |
-| `npm test` | Run the unit tests |
+| `npm test` | Run the site's unit tests |
+| `npm run e2e` | Run the Playwright tests against the live site (first time: `npx playwright install`) |
 | `npm run build` | Type-check and build to `dist/` |
 | `npm run preview` | Serve the built app locally |
 
+The other parts have their own guides:
+- **Android app:** `./gradlew assembleDebug` in `android/`; needs a JDK and the Android SDK, see [docs/ANDROID.md](docs/ANDROID.md#build-on-your-own-computer).
+- **Mobile tests:** `pytest` in `mobile-tests/`, with Appium running and an emulator or phone connected, see [mobile-tests/README.md](mobile-tests/README.md).
+- **API:** see [api/README.md](api/README.md).
+
 ## Project structure
 ```
-src/
-  calc.ts        tip, total and split calculation, input limits
-  money.ts       the built-in currencies and money format
-  api.ts         the API address and the shared request
-  currencies.ts  currency list from the API, built-in list as fallback
-  rates.ts       exchange rates: API first, then Frankfurter; saved copy, conversion
-  useCurrencyList.ts, useRates.ts   React hooks that load them
-  App.tsx        the user interface
-  *.test.ts      unit tests
-test-data/
-  api-currencies.json      sample API currency list (the eight plus SEK)
-  api-rates.json           sample API rate response
-  frankfurter-rates.json   sample Frankfurter rate response
-.github/workflows/deploy.yml   test, build and deploy on every push to main
+src/                 website: interface (App.tsx), calculation (calc.ts), money format,
+                     currencies, exchange rates, and their unit tests (*.test.ts)
+android/             native Android app (Kotlin, Jetpack Compose) with its unit and on-screen tests
+api/                 REST API (Cloudflare Workers) with its tests and OpenAPI description
+e2e/                 Playwright tests of the website
+postman/             Postman collection and environment, run by Newman
+mobile-tests/        Appium + Python tests of the Android app
+load/                k6 load test of the API
+test-data/           sample API and Frankfurter answers used by the tests
+docs/                Android guide, first-time setup and troubleshooting
+.github/workflows/   tests, builds and deploys in GitHub Actions
 ```
 
 ## Deployment
-Every push to `main` runs the unit tests, builds the app and publishes it to GitHub Pages (repository **Settings > Pages > Source: GitHub Actions**). The build uses relative paths, so it works under any repository name.
+- **Website:** a push to `main` that touches it runs the unit tests, builds the app and publishes it to GitHub Pages (repository **Settings > Pages > Source: GitHub Actions**). The build uses relative paths, so it works under any repository name.
+- **API:** a push to `main` that touches it is tested and then deployed to Cloudflare Workers.
+- **Android app:** publishing a GitHub release builds the signed `TipCalculator.apk` and attaches it to that release.
 
 ## API
 
-Tip Calculator also has its own REST API on Cloudflare Workers (version 1.0.0): tip calculation, currencies, exchange rates and saved bills, with GET, POST, PUT, PATCH and DELETE, token login with two roles, and a nightly reset of the test data. Documentation: [tip-calculator-api.yeruhi.workers.dev/v1/docs](https://tip-calculator-api.yeruhi.workers.dev/v1/docs). Code, error codes and how to run it: [api/README.md](api/README.md). How it is tested: see [Testing](#testing) below.
+Tip Calculator has its own REST API on Cloudflare Workers (version 1.0.0): tip calculation, currencies, exchange rates and saved bills, with GET, POST, PUT, PATCH and DELETE, token login with two roles, and a nightly reset of the test data. Documentation: [tip-calculator-api.yeruhi.workers.dev/v1/docs](https://tip-calculator-api.yeruhi.workers.dev/v1/docs). Code, error codes and how to run it: [api/README.md](api/README.md). How it is tested: see [Testing](#testing) below.
 
 ## Testing
 
-This project is also a portfolio of web and API testing: the app, its API and every kind of test below are built and run here, in GitHub Actions or by hand. The badges at the top show the latest result of each.
+This project is a portfolio of web, API and mobile testing: both apps, the API and every kind of test below are built here and run in GitHub Actions or by hand. The badges at the top show the latest result of each workflow; the Android APK badge is for the last release build.
 
 | What | Tool | How it runs | Result |
 |---|---|---|---|
 | UI tests of the site | Playwright | Every night at 04:30 UTC, after every site deploy, when the tests change, by hand | [Latest report](https://t605.github.io/TipCalculator/reports/playwright/) |
 | API tests | Postman collection run by Newman | Every night at 04:17 UTC, after every API deploy, when the collection changes, by hand | [Latest report](https://t605.github.io/TipCalculator/reports/postman/) |
-| API unit tests | Vitest | On every push that changes the API, before the deploy | Workflow "API checks and deploy" |
-| Mobile tests of the Android app | Appium + Python | On an emulator when the app or the tests change, by hand; on a real phone from a computer | Artifact `mobile-test-report`, see [mobile-tests/](mobile-tests/) |
-| Site unit tests | Vitest | On every push to `main`, before the deploy | Workflow "Deploy to GitHub Pages" |
+| Mobile tests of the Android app | Appium + Python | On an emulator when the app or the tests change, by hand | Artifact `mobile-test-report` of each run |
+| Android unit and on-screen tests | JUnit, Compose UI tests | On every pull request that changes the app (on-screen tests on an emulator), by hand; the unit tests also before each release build | Workflow "Android APK" |
+| API unit tests | Vitest | On every push or pull request that changes the API, before the deploy | Workflow "API checks and deploy" |
+| Site unit tests | Vitest | Before every deploy of the site | Workflow "Deploy to GitHub Pages" |
 | Load test of the API | k6 | By hand only (10 users for 1 minute, read-only) | Artifact `k6-report` of each run |
 | Test cases and runs | Jira + AIO Tests | By hand, test cycles with reports attached | Jira space "Tip Calculator QA" (TC), on request |
 
 ### UI tests (Playwright)
-The tests are in [e2e/](e2e/) and run in desktop Chrome and on a phone (Pixel 7): the calculation and splitting, input errors (tip above 100%, more than 5 people), Clear all changes, currency conversion, Share, and exchange rates with the server's answer replaced by fixed test data (`page.route()`), so the results are predictable and the error and offline states can be checked. How to install and run them: [e2e/README.md](e2e/README.md).
+The tests are in [e2e/](e2e/) and run in desktop Chrome and in a phone-sized browser (Playwright's Pixel 7 profile): the calculation and splitting, input errors (tip above 100%, more than 5 people), Clear all changes, currency conversion, Share, and exchange rates with the server's answer replaced by fixed test data (`page.route()`), so the results are predictable and the error and offline states can be checked. How to install and run them: [e2e/README.md](e2e/README.md).
 
 ### API tests (Postman and Newman)
 The collection in [postman/](postman/) checks the public Frankfurter exchange-rate API the site falls back to (folders 1-4) and every endpoint of the API (folder 5): health and version, calculation, login and roles, currencies (full CRUD), bills (full CRUD), exchange rates and the reset, with positive and negative checks (status codes, error codes, the shape of each answer). Each folder has a short description of what it checks. Passwords are never stored in the collection or the reports; GitHub keeps them as secrets. How to run it yourself: [postman/README.md](postman/README.md).
+
+### Mobile tests (Appium)
+The tests in [mobile-tests/](mobile-tests/) tap, type and read the screen of the Android app: the empty start, tip and total, splitting and the rounding note, both input errors, Clear all changes, the euro format, currency conversion, the share sheet and the version. They find controls by the same names as the website's `data-testid`, which the Android app exposes as `resource-id`. GitHub Actions runs them on an Android 14 emulator; they can also be run on a phone connected by USB. Setup: [mobile-tests/README.md](mobile-tests/README.md).
 
 ### Load test (k6)
 [load/api-load.js](load/api-load.js) sends read-only requests to the live API from 10 virtual users for 1 minute and fails if more than 1% of requests fail or the 95th percentile is slower than 800 ms. It stays small on purpose, inside Cloudflare's free limits. How to run it on Windows or in Actions: [load/README.md](load/README.md).
@@ -127,7 +144,7 @@ The site is also open as a practice target for web test automation (Playwright, 
 - The live site: https://t605.github.io/TipCalculator/
 
 ### Stable selectors (`data-testid`)
-Prefer these over text or CSS classes; they do not change when the design changes.
+Prefer these over text or CSS classes; they do not change when the design changes. The Android app uses the same names as `resource-id` (the `data-*` and `aria-*` attributes below are on the website only).
 
 | data-testid | What it is |
 |---|---|
@@ -149,7 +166,7 @@ Prefer these over text or CSS classes; they do not change when the design change
 | `split-rounding-note` | Under Total per person, only when the rounded shares don't add up to the total, e.g. `Rounded: 1 person pays 3.34 USD` for 10.00 split between 3 (3 x 3.33 = 9.99) |
 | `converted-per-person` | Total per person in the second currency |
 | `share-button`, `clear-button` | Footer buttons |
-| `app-version` | App version under the footer buttons, e.g. `Version 1.0.0` |
+| `app-version` | App version under the footer buttons, e.g. `Version 1.2.0` |
 | `share-note` | Short message after Share ("Copied to clipboard", "Could not share", "Fix the highlighted field first") |
 
 Every field also has a visible label, so `getByLabel('Bill')`, `getByLabel('Total')` and `getByRole('button', { name: 'Clear all changes' })` work too. Invalid fields get `aria-invalid="true"`.
