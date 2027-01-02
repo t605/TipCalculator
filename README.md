@@ -2,6 +2,8 @@
 
 [![UI tests](https://github.com/t605/TipCalculator/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/ui-tests.yml) [![API tests](https://github.com/t605/TipCalculator/actions/workflows/api-tests.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/api-tests.yml) [![API checks and deploy](https://github.com/t605/TipCalculator/actions/workflows/api.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/api.yml) [![Mobile tests](https://github.com/t605/TipCalculator/actions/workflows/mobile-tests.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/mobile-tests.yml) [![Load test](https://github.com/t605/TipCalculator/actions/workflows/load-test.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/load-test.yml) [![Deploy](https://github.com/t605/TipCalculator/actions/workflows/deploy.yml/badge.svg)](https://github.com/t605/TipCalculator/actions/workflows/deploy.yml) [![Android APK release build](https://github.com/t605/TipCalculator/actions/workflows/android.yml/badge.svg?event=release)](https://github.com/t605/TipCalculator/actions/workflows/android.yml)
 
+**[Home](https://github.com/t605/TipCalculator/wiki)** · [Download](https://github.com/t605/TipCalculator/releases) · [Using the app](#how-to-use) · [Testing](#testing) · [API](#api) · [Release history](CHANGELOG.md)
+
 Works out the tip, the total and each person's share of a restaurant bill, and can show the total in a second currency. It comes as a mobile-first website and a native Android app with the same rules and design, backed by its own REST API.
 
 It is also a testing portfolio: the website, the API and the Android app are tested here with Playwright, Postman, Appium and k6 (see [Testing](#testing)). The site is open as a practice target too: every control has a stable test id, and [the rules](#rules-to-test-against) say exactly what it should do.
@@ -15,6 +17,18 @@ It is also a testing portfolio: the website, the API and the Android app are tes
 
 ## Screenshot
 <img src="docs/screenshots/web.png" alt="The web app on a phone-width screen with a 321.00 bill split between 2" width="360">
+
+## Contents
+- [Features](#features)
+- [How to use](#how-to-use)
+- [Currencies and exchange rates](#currencies-and-exchange-rates)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Project structure](#project-structure)
+- [Deployment](#deployment)
+- [API](#api)
+- [Testing](#testing)
+- [Testing the web app yourself](#testing-the-web-app-yourself)
 
 ## Features
 - **Instant results:** tip amount, total, tip per person and total per person update as you type.
